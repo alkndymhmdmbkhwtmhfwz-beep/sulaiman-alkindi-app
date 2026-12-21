@@ -40,7 +40,7 @@ jobs:
           done
           rm -f $R/mipmap-anydpi-v26/ic_launcher.xml $R/mipmap-anydpi-v26/ic_launcher_round.xml
           cp res/splash-xxxhdpi.png $R/drawable/screen.png
-          cordova build android --debug
+          cordova compile android --debug
           cp platforms/android/app/build/outputs/apk/debug/app-debug.apk ../SulaimanAlkindi.apk
       - uses: actions/upload-artifact@v4
         with:
