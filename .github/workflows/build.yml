@@ -17,9 +17,10 @@ jobs:
           cp index.html app/www/
           cp *.mp3 app/www/
           pip3 install --quiet Pillow
-          python3 -c "from PIL import Image; Image.open('20261219_194928.jpg').convert('RGB').save('app/icon.png')"
-          sed -i 's|</widget>|<icon src="icon.png" /></widget>|' app/config.xml
+          python3 -c "from PIL import Image; im=Image.open('20261219_194928.jpg').convert('RGB'); im.save('app/icon.png'); im.resize((1080,1920)).save('app/splash.png')"
+          sed -i 's|</widget>|<icon src="icon.png" /><splash src="splash.png" /><preference name="SplashScreen" value="splash" /><preference name="AutoHideSplashScreen" value="true" /></widget>|' app/config.xml
           cd app
+          cordova plugin add cordova-plugin-splashscreen
           cordova platform add android
           cordova build android --debug
           cp platforms/android/app/build/outputs/apk/debug/app-debug.apk ../SulaimanAlkindi.apk
