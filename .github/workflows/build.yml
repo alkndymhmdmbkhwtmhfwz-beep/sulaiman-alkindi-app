@@ -17,6 +17,14 @@ jobs:
           cordova create app com.sulaiman.alkindi "سليمان الكندي"
           cp index.html app/www/
           cp *.mp3 app/www/
+          cp 20261219_194928.jpg app/www/splash.jpg
+          python3 << 'PY'
+          p='app/www/index.html'
+          t=open(p).read()
+          t=t.replace('<div class="intro-emblem">ك</div>', '<img src="splash.jpg" style="width:120px;height:120px;object-fit:cover;border-radius:22px;border:2px solid #c9a24d;margin:0 auto 12px;display:block">')
+          t=t.replace('<div class="drawer-avatar">ك</div>', '<img src="splash.jpg" style="width:66px;height:66px;object-fit:cover;border-radius:50%;border:2px solid rgba(255,255,255,0.5);margin:0 auto 10px;display:block">')
+          open(p,'w').write(t)
+          PY
           pip3 install --quiet Pillow
           mkdir -p app/res
           python3 << 'PY'
@@ -40,33 +48,12 @@ jobs:
             cp res/icon-$d.png $R/mipmap-$d/ic_launcher.png
             cp res/icon-$d.png $R/mipmap-$d/ic_launcher_round.png
           done
-          rm -rf $R/mipmap-anydpi* $R/drawable-anydpi*
-          find $R -name "*ic_launcher*.xml" -delete
-          find $R -name "*monochrome*" -delete
-          find $R -name "ic_launcher_foreground*" -delete
-          find $R -name "ic_launcher_background*" -delete
-          mkdir -p $R/drawable $R/values $R/values-v31
+          mkdir -p $R/drawable
           cp res/icon-big.png $R/drawable/splash_pic.png
-          python3 << 'PY'
-          import os, re
-          def add_style(path, style):
-              if os.path.exists(path):
-                  t=open(path).read()
-                  if 'AppTheme' not in t:
-                      t=t.replace('</resources>', style+'</resources>')
-                      open(path,'w').write(t)
-              else:
-                  open(path,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>'+style+'</resources>')
-          base='platforms/android/app/src/main/res'
-          add_style(base+'/values/themes.xml','<style name="AppTheme" parent="@style/Theme.SplashScreen"><item name="windowSplashScreenBackground">#FFFFFF</item><item name="windowSplashScreenAnimatedIcon">@drawable/splash_pic</item><item name="postSplashScreenTheme">@android:style/Theme.Material.Light.NoActionBar</item></style>')
-          add_style(base+'/values-v31/themes.xml','<style name="AppTheme" parent="@style/Theme.SplashScreen"><item name="android:windowBackground">#FFFFFF</item><item name="android:windowSplashScreenBackground">#FFFFFF</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_pic</item><item name="android:windowSplashScreenIconBackgroundColor">#FFFFFF</item><item name="postSplashScreenTheme">@android:style/Theme.Material.Light.NoActionBar</item></style>')
-          p='platforms/android/app/src/main/AndroidManifest.xml'
-          t=open(p).read()
-          t=re.sub(r'android:theme="[^"]*"', 'android:theme="@style/AppTheme"', t)
-          t=re.sub(r'android:icon="[^"]*"', 'android:icon="@mipmap/ic_launcher"', t)
-          t=re.sub(r'android:roundIcon="[^"]*"', 'android:roundIcon="@mipmap/ic_launcher_round"', t)
-          open(p,'w').write(t)
-          PY
+          cp res/icon-big.png $R/drawable/ic_launcher_foreground.png
+          cp res/icon-big.png $R/drawable/ic_launcher_monochrome.png
+          find $R -type f | sort
+          grep -rn "ic_launcher\|SplashScreen" platforms/android/app/src/main/AndroidManifest.xml $R/values* $R/mipmap-anydpi* $R/drawable* 2>/dev/null || true
           cd platforms/android
           gradle assembleDebug
           APK=$(find . -name "app-debug.apk" | head -1)
