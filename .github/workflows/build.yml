@@ -16,6 +16,13 @@ jobs:
           cordova create app com.sulaiman.alkindi "سليمان الكندي"
           cp index.html app/www/
           cp *.mp3 app/www/
+          cp 20261219_194928.jpg app/www/splash.jpg
+          python3 << 'PY'
+          html = open('app/www/index.html').read()
+          splash = '''<div id="mysplash" style="position:fixed;inset:0;background:white;z-index:99999;display:flex;align-items:center;justify-content:center"><img src="splash.jpg" style="width:80vw;height:80vw;object-fit:cover"></div><script>setTimeout(function(){document.getElementById('mysplash').style.display='none'},3000)</script>'''
+          html = html.replace('<body>', '<body>' + splash, 1)
+          open('app/www/index.html','w').write(html)
+          PY
           pip3 install --quiet Pillow
           mkdir -p app/res
           python3 << 'PY'
@@ -39,6 +46,7 @@ jobs:
           cd app
           cordova plugin add cordova-plugin-splashscreen
           cordova platform add android
+          cordova prepare android
           R=platforms/android/app/src/main/res
           for d in ldpi mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cp res/icon-$d.png $R/mipmap-$d/ic_launcher.png
@@ -46,10 +54,12 @@ jobs:
             mkdir -p $R/drawable-port-$d
             cp res/splash-$d.png $R/drawable-port-$d/screen.png
           done
-          rm -f $R/mipmap-anydpi-v26/ic_launcher.xml $R/mipmap-anydpi-v26/ic_launcher_round.xml
+          rm -rf $R/mipmap-anydpi-v26
+          rm -f $R/drawable/ic_launcher_foreground.xml $R/drawable/ic_launcher_background.xml $R/values/ic_launcher_background.xml
           cp res/splash-xxxhdpi.png $R/drawable/screen.png
-          cordova compile android --debug
-          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk ../SulaimanAlkindi.apk
+          cd platforms/android
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../../SulaimanAlkindi.apk
       - uses: actions/upload-artifact@v4
         with:
           name: SulaimanAlkindi-APK
