@@ -19,11 +19,25 @@ jobs:
           cp *.mp3 app/www/
           cp 20261219_194928.jpg app/www/splash.jpg
           python3 << 'PY'
+          import re
           p='app/www/index.html'
           t=open(p).read()
           t=t.replace('<div class="intro-emblem">ك</div>', '<img src="splash.jpg" style="width:120px;height:120px;object-fit:cover;border-radius:22px;border:2px solid #c9a24d;margin:0 auto 12px;display:block">')
           t=t.replace('<div class="drawer-avatar">ك</div>', '<img src="splash.jpg" style="width:66px;height:66px;object-fit:cover;border-radius:50%;border:2px solid rgba(255,255,255,0.5);margin:0 auto 10px;display:block">')
+          t=re.sub(r"    const seekAudio = \(targetSec\) => \{.*?\n    \};", """    const seekAudio = (targetSec) => {
+            if (currentIndex === -1 || !audio.src) return;
+            const safeTarget = clampSeekTarget(targetSec);
+            pendingSeekTarget = null;
+            setSeekLabels(safeTarget);
+            audio.currentTime = safeTarget;
+          };""", t, flags=re.S)
+          t=re.sub(r"    const bindSeek = \(el\) => \{.*?\n    \};", """    const bindSeek = (el) => {
+            el.addEventListener('input', () => { isSeeking = true; setSeekLabels(Number(el.value)); });
+            el.addEventListener('change', () => { isSeeking = false; seekAudio(Number(el.value)); });
+          };""", t, flags=re.S)
+          t=re.sub(r"      if \(pendingSeekTarget !== null && \(audio\.currentTime \|\| 0\) < 0\.5 && pendingSeekTarget > 2 && seekRetryCount < 2\) \{.*?\n      \}\n", "", t, flags=re.S)
           open(p,'w').write(t)
+          print('seek fixed:', 'audio.load();\n        return;' not in t)
           PY
           pip3 install --quiet Pillow
           mkdir -p app/res
@@ -52,8 +66,6 @@ jobs:
           cp res/icon-big.png $R/drawable/splash_pic.png
           cp res/icon-big.png $R/drawable/ic_launcher_foreground.png
           cp res/icon-big.png $R/drawable/ic_launcher_monochrome.png
-          find $R -type f | sort
-          grep -rn "ic_launcher\|SplashScreen" platforms/android/app/src/main/AndroidManifest.xml $R/values* $R/mipmap-anydpi* $R/drawable* 2>/dev/null || true
           cd platforms/android
           gradle assembleDebug
           APK=$(find . -name "app-debug.apk" | head -1)
