@@ -16,9 +16,8 @@ jobs:
           cordova create app com.sulaiman.alkindi "سليمان الكندي"
           cp index.html app/www/
           cp *.mp3 app/www/
-          cp 20261219_194928.jpg app/www/
-          sed -i "s|</head>|<style>body{background:url(20261219_194928.jpg) center/cover fixed no-repeat}body::before{content:'';position:fixed;inset:0;background:rgba(236,238,237,0.88);z-index:-1}</style></head>|" app/www/index.html
-          cp 20261219_194928.jpg app/icon.jpg && sed -i 's|</widget>|<icon src="icon.jpg" /></widget>|' app/config.xml
+          ffmpeg -y -i 20261219_194928.jpg app/icon.png
+          sed -i 's|</widget>|<icon src="icon.png" /></widget>|' app/config.xml
           cd app
           cordova platform add android
           cordova build android --debug
