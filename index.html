@@ -195,11 +195,11 @@
     .player-controls { display: flex; gap: 6px; align-items: center; }
     .mini-btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .mini-btn.active { background: var(--green-soft); border-color: var(--green-dark); color: var(--green-dark); }
-    .seek-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .seek-row input[type="range"] { flex: 1; accent-color: var(--green-dark); }
+    .seek-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; direction: ltr; }
+    .seek-row input[type="range"] { flex: 1; accent-color: var(--green-dark); direction: ltr; }
     .player-bottom { display: flex; align-items: center; justify-content: space-between; }
 
-    /* واجهة المشغل الكاملة (مستوحاة من الصورة المرفقة بلمسات خضراء وذهبية) */
+    /* واجهة المشغل الكاملة */
     .full-player {
       position: fixed; inset: 0; z-index: 45;
       background: linear-gradient(180deg, #16421d 0%, #24572c 48%, #18231a 100%);
@@ -233,12 +233,12 @@
       color: #ffffff; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .fp-chip.active { background: var(--gold); color: #16331b; border-color: var(--gold); }
-    .fp-seek-row { display: flex; align-items: center; gap: 10px; font-size: 12px; font-variant-numeric: tabular-nums; color: rgba(255,255,255,0.9); }
-    .fp-seek-row input[type="range"] { flex: 1; accent-color: var(--gold); }
-    .fp-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+    .fp-seek-row { display: flex; align-items: center; gap: 10px; font-size: 12px; font-variant-numeric: tabular-nums; color: rgba(255,255,255,0.9); direction: ltr; }
+    .fp-seek-row input[type="range"] { flex: 1; accent-color: var(--gold); direction: ltr; }
+    .fp-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; direction: ltr; }
     .fp-btn {
       width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.1); color: #ffffff; font-size: 16px; font-weight: 800; cursor: pointer;
+      background: rgba(255,255,255,0.1); color: #ffffff; font-size: 15px; font-weight: 800; cursor: pointer;
     }
     .fp-btn.active { border-color: var(--gold); color: var(--gold); }
     .fp-play {
@@ -246,12 +246,11 @@
       background: var(--gold); color: #16331b; font-size: 20px; font-weight: 900;
       cursor: pointer; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
     }
-    .fp-vol-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; color: rgba(255,255,255,0.85); }
-    .fp-vol-row input[type="range"] { flex: 1; accent-color: var(--gold); }
+    .fp-vol-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; color: rgba(255,255,255,0.85); direction: ltr; }
+    .fp-vol-row input[type="range"] { flex: 1; accent-color: var(--gold); direction: ltr; }
   </style>
 </head>
 <body>
-  <!-- شاشة المقدمة -->
   <div class="intro-splash" id="introSplash" aria-label="مقدمة التطبيق">
     <div class="intro-kicker">مقدمة التطبيق</div>
     <div class="phone-frame">
@@ -318,7 +317,6 @@
 
   <main class="list" id="tracksList"></main>
 
-  <!-- واجهة المشغل الكاملة -->
   <section class="full-player" id="fullPlayer" aria-label="المشغل الكامل">
     <div>
       <div class="fp-top">
@@ -358,6 +356,7 @@
         <button class="fp-btn" id="fpPrevBtn" type="button" title="السابق">⏮</button>
         <button class="fp-play" id="fpPlayBtn" type="button">▶</button>
         <button class="fp-btn" id="fpNextBtn" type="button" title="التالي">⏭</button>
+        <button class="fp-btn" id="fpForwardBtn" type="button">+10</button>
         <button class="fp-btn" id="fpLoopBtn" type="button" title="تكرار">🔁</button>
       </div>
 
@@ -425,7 +424,7 @@
     </div>
   </footer>
 
-  <audio id="audio" preload="metadata"></audio>
+  <audio id="audio" preload="auto"></audio>
 
   <script>
     const CATEGORY_LABELS = { all: 'جميع المقاطع', zawamil: 'قسم الزوامل', qasaid: 'قسم القصائد', marathi: 'قسم المرثيات', favorites: 'المفضلة' };
@@ -500,7 +499,8 @@
     let loopEnabled = false;
     let shuffleEnabled = false;
     let isSeeking = false;
-    let seekLockUntil = 0;
+    let pendingSeekTarget = null;
+    let seekRetryCount = 0;
     let userPaused = false;
     let favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
 
@@ -598,8 +598,7 @@
       fpTitle.textContent = t.title;
       fpSub.textContent = `${t.poet || ''} ${t.vocalist ? '— ' + t.vocalist : ''}`;
       fpGlyph.textContent = t.category === 'marathi' ? '🕊️' : (t.category === 'qasaid' ? '📜' : '🎙️');
-      const isFav = favorites.has(t.id);
-      fpFavBtn.classList.toggle('active', isFav);
+      fpFavBtn.classList.toggle('active', favorites.has(t.id));
       const isPlaying = !audio.paused;
       fpPlayBtn.textContent = isPlaying ? '❚❚' : '▶';
       fpArtWrap.classList.toggle('playing', isPlaying);
@@ -627,29 +626,45 @@
       }
     };
 
+    const setSeekLabels = (sec) => {
+      const safe = Math.max(0, Number(sec) || 0);
+      seekBar.value = safe; fpSeekBar.value = safe;
+      const lbl = formatTime(safe);
+      currentTimeEl.textContent = lbl; fpCurrentTime.textContent = lbl;
+    };
+
     const clampSeekTarget = (targetSec) => {
       if (!Number.isFinite(targetSec) || targetSec < 0) return 0;
-      const seekable = audio.seekable;
-      if (seekable && seekable.length > 0) {
-        const start = seekable.start(0); const end = seekable.end(seekable.length - 1);
-        if (end > start) return Math.min(Math.max(targetSec, start), end);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        return Math.min(targetSec, Math.max(0, audio.duration - 0.5));
       }
-      if (Number.isFinite(audio.duration) && audio.duration > 0) return Math.min(targetSec, Math.max(0, audio.duration - 0.5));
       return targetSec;
+    };
+
+    const applySeekNow = (targetSec) => {
+      const safeTarget = clampSeekTarget(targetSec);
+      pendingSeekTarget = safeTarget;
+      setSeekLabels(safeTarget);
+      try {
+        audio.currentTime = safeTarget;
+        setStatus(`تم التقديم إلى ${formatTime(safeTarget)}`);
+      } catch {
+        setStatus('الملف لا يدعم التقديم في WebView', true);
+      }
     };
 
     const seekAudio = (targetSec) => {
       if (currentIndex === -1 || !audio.src) return;
-      if (audio.readyState < 1) { setStatus('انتظر اكتمال تحميل المقطع للتقديم', true); return; }
+      seekRetryCount = 0;
       const safeTarget = clampSeekTarget(targetSec);
-      try {
-        seekLockUntil = Date.now() + 700;
-        audio.currentTime = safeTarget;
-        seekBar.value = safeTarget; fpSeekBar.value = safeTarget;
-        const lbl = formatTime(safeTarget);
-        currentTimeEl.textContent = lbl; fpCurrentTime.textContent = lbl;
-        setStatus('تم التقديم');
-      } catch { setStatus('الملف لا يدعم التقديم حالياً', true); }
+      pendingSeekTarget = safeTarget;
+      setSeekLabels(safeTarget);
+      if (audio.readyState < 1) {
+        setStatus('سيتم التقديم فور اكتمال التحميل...');
+        audio.load();
+        return;
+      }
+      applySeekNow(safeTarget);
     };
 
     const startAudio = async () => {
@@ -676,11 +691,10 @@
         else { userPaused = true; audio.pause(); }
         return;
       }
-      userPaused = false; seekLockUntil = 0; currentIndex = idx;
+      userPaused = false; pendingSeekTarget = null; seekRetryCount = 0; currentIndex = idx;
       playerTitle.textContent = track.title;
       setStatus('جاري التحميل...');
-      seekBar.value = 0; fpSeekBar.value = 0;
-      currentTimeEl.textContent = '00:00'; fpCurrentTime.textContent = '00:00';
+      setSeekLabels(0);
       durationTimeEl.textContent = '00:00'; fpDurationTime.textContent = '00:00';
       audio.loop = false;
       audio.src = encodeURI(track.audioUrl);
@@ -706,18 +720,35 @@
       return (currentIndex + 1) % TRACKS.length;
     };
 
-    audio.addEventListener('loadedmetadata', syncDuration);
+    audio.addEventListener('loadedmetadata', () => {
+      syncDuration();
+      if (pendingSeekTarget !== null) applySeekNow(pendingSeekTarget);
+    });
+    audio.addEventListener('canplay', () => {
+      syncDuration();
+      if (pendingSeekTarget !== null && Math.abs((audio.currentTime || 0) - pendingSeekTarget) > 2) {
+        applySeekNow(pendingSeekTarget);
+      }
+    });
     audio.addEventListener('durationchange', syncDuration);
+    audio.addEventListener('seeked', () => {
+      if (pendingSeekTarget !== null && (audio.currentTime || 0) < 0.5 && pendingSeekTarget > 2 && seekRetryCount < 2) {
+        seekRetryCount += 1;
+        try { audio.currentTime = pendingSeekTarget; return; } catch {}
+      }
+      pendingSeekTarget = null;
+      setSeekLabels(audio.currentTime || 0);
+    });
     audio.addEventListener('timeupdate', () => {
       syncDuration();
-      if (isSeeking || Date.now() < seekLockUntil) return;
-      seekBar.value = audio.currentTime || 0; fpSeekBar.value = audio.currentTime || 0;
-      const lbl = formatTime(audio.currentTime);
-      currentTimeEl.textContent = lbl; fpCurrentTime.textContent = lbl;
+      if (isSeeking) return;
+      if (pendingSeekTarget !== null && (audio.currentTime || 0) < 0.5 && pendingSeekTarget > 2) return;
+      setSeekLabels(audio.currentTime || 0);
     });
     audio.addEventListener('playing', () => { setStatus('يعمل الآن • اضغط لفتح المشغل الكامل'); togglePlayBtn.textContent = 'إيقاف'; syncFullPlayerMeta(); if (currentTab !== null) renderList(); });
     audio.addEventListener('pause', () => { togglePlayBtn.textContent = 'تشغيل'; syncFullPlayerMeta(); if (currentIndex !== -1 && userPaused) setStatus('متوقف مؤقتاً'); if (currentTab !== null) renderList(); });
     audio.addEventListener('ended', () => {
+      pendingSeekTarget = null;
       if (loopEnabled && currentIndex !== -1) { audio.currentTime = 0; startAudio(); }
       else if (TRACKS.length > 1) playByIndex(nextIndex());
       else { setStatus('انتهى المقطع'); togglePlayBtn.textContent = 'تشغيل'; syncFullPlayerMeta(); }
@@ -729,11 +760,11 @@
     });
 
     const bindSeek = (el) => {
-      const begin = () => { isSeeking = true; seekLockUntil = Date.now() + 1200; };
+      const begin = () => { isSeeking = true; };
       const commit = () => { if (!isSeeking) return; isSeeking = false; seekAudio(Number(el.value)); };
       el.addEventListener('pointerdown', begin);
       el.addEventListener('touchstart', begin, { passive: true });
-      el.addEventListener('input', () => { isSeeking = true; seekLockUntil = Date.now() + 1200; const lbl = formatTime(Number(el.value)); currentTimeEl.textContent = lbl; fpCurrentTime.textContent = lbl; });
+      el.addEventListener('input', () => { isSeeking = true; setSeekLabels(Number(el.value)); });
       el.addEventListener('pointerup', commit);
       el.addEventListener('touchend', commit);
       el.addEventListener('change', commit);
@@ -780,9 +811,12 @@
 
     fpShuffleBtn.addEventListener('click', () => { shuffleEnabled = !shuffleEnabled; fpShuffleBtn.classList.toggle('active', shuffleEnabled); });
 
-    document.getElementById('rewindBtn').addEventListener('click', () => seekAudio((audio.currentTime || 0) - 10));
-    document.getElementById('fpRewindBtn').addEventListener('click', () => seekAudio((audio.currentTime || 0) - 10));
-    document.getElementById('forwardBtn').addEventListener('click', () => seekAudio((audio.currentTime || 0) + 10));
+    const rewind10 = () => seekAudio((audio.currentTime || 0) - 10);
+    const forward10 = () => seekAudio((audio.currentTime || 0) + 10);
+    document.getElementById('rewindBtn').addEventListener('click', rewind10);
+    document.getElementById('fpRewindBtn').addEventListener('click', rewind10);
+    document.getElementById('forwardBtn').addEventListener('click', forward10);
+    document.getElementById('fpForwardBtn').addEventListener('click', forward10);
     document.getElementById('prevBtn').addEventListener('click', () => { if (TRACKS.length) playByIndex(currentIndex <= 0 ? TRACKS.length - 1 : currentIndex - 1); });
     document.getElementById('fpPrevBtn').addEventListener('click', () => { if (TRACKS.length) playByIndex(currentIndex <= 0 ? TRACKS.length - 1 : currentIndex - 1); });
     document.getElementById('nextBtn').addEventListener('click', () => { if (TRACKS.length) playByIndex(nextIndex()); });
