@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,11 +21,13 @@ jobs:
           cp *.mp3 app/www/
           cp 20261219_194928.jpg app/www/splash.jpg
           python3 << 'PY'
-          import re
+          import re, os
           p='app/www/index.html'
           t=open(p).read()
           t=t.replace('<div class="intro-emblem">ك</div>', '<img src="splash.jpg" style="width:120px;height:120px;object-fit:cover;border-radius:22px;border:2px solid #c9a24d;margin:0 auto 12px;display:block">')
           t=t.replace('<div class="drawer-avatar">ك</div>', '<img src="splash.jpg" style="width:66px;height:66px;object-fit:cover;border-radius:50%;border:2px solid rgba(255,255,255,0.5);margin:0 auto 10px;display:block">')
+          link = "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/releases/latest/download/SulaimanAlkindi.apk"
+          t=t.replace("const shareUrl = /^https?:\\/\\//i.test(location.href) ? location.href : '';", f"const shareUrl = '{link}';")
           t=re.sub(r"    const seekAudio = \(targetSec\) => \{.*?\n    \};", """    const seekAudio = (targetSec) => {
             if (currentIndex === -1 || !audio.src) return;
             const safeTarget = clampSeekTarget(targetSec);
@@ -35,9 +39,8 @@ jobs:
             el.addEventListener('input', () => { isSeeking = true; setSeekLabels(Number(el.value)); });
             el.addEventListener('change', () => { isSeeking = false; seekAudio(Number(el.value)); });
           };""", t, flags=re.S)
-          t=re.sub(r"      if \(pendingSeekTarget !== null && \(audio\.currentTime \|\| 0\) < 0\.5 && pendingSeekTarget > 2 && seekRetryCount < 2\) \{.*?\n      \}\n", "", t, flags=re.S)
           open(p,'w').write(t)
-          print('seek fixed:', 'audio.load();\n        return;' not in t)
+          print('download link:', link)
           PY
           pip3 install --quiet Pillow
           mkdir -p app/res
@@ -74,3 +77,8 @@ jobs:
         with:
           name: SulaimanAlkindi-APK
           path: SulaimanAlkindi.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: تطبيق سليمان الكندي
+          files: SulaimanAlkindi.apk
