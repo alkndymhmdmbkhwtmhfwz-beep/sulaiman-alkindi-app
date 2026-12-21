@@ -34,11 +34,19 @@
       padding-bottom: calc(var(--player-h) + 24px);
     }
 
+    /* شاشة المقدمة */
     .intro-splash {
-      position: fixed; inset: 0; z-index: 100;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
       background: linear-gradient(170deg, #f5f3ec 0%, #e7ece6 55%, #dce5dd 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px 16px; gap: 14px; transition: opacity 0.35s ease, visibility 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      gap: 14px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
     }
     .intro-splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .intro-kicker {
@@ -145,6 +153,7 @@
     .btn.primary { background: linear-gradient(145deg, var(--green-dark), var(--green-mid)); color: #ffffff; border-color: var(--green-dark); min-width: 72px; }
     .btn.fav.active { background: var(--green-soft); border-color: var(--green-dark); color: var(--green-dark); }
 
+    /* القائمة الجانبية */
     .drawer-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(15, 35, 19, 0.48); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
     .drawer {
@@ -165,12 +174,14 @@
     }
     .menu-badge { width: 30px; height: 30px; border-radius: 9px; background: var(--green-soft); color: var(--green-dark); display: grid; place-items: center; font-size: 14px; flex-shrink: 0; }
 
+    /* نافذة معلومات */
     .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(15, 35, 19, 0.52); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal { width: 100%; max-width: 460px; max-height: 82vh; overflow-y: auto; background: var(--surface); border-radius: 16px; padding: 18px; border-top: 4px solid var(--green-dark); }
     .modal h3 { margin: 0 0 10px; color: var(--green-dark); font-size: 16px; }
     .modal p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.85; color: var(--text); white-space: pre-line; }
 
+    /* المشغل السفلي المصغر */
     .player {
       position: fixed; left: 0; right: 0; bottom: 0; min-height: var(--player-h); z-index: 30;
       background: #ffffff; border-top: 2px solid var(--green-dark); padding: 9px 14px 11px;
@@ -188,6 +199,7 @@
     .seek-row input[type="range"] { flex: 1; accent-color: var(--green-dark); direction: ltr; }
     .player-bottom { display: flex; align-items: center; justify-content: space-between; }
 
+    /* واجهة المشغل الكاملة */
     .full-player {
       position: fixed; inset: 0; z-index: 45;
       background: linear-gradient(180deg, #16421d 0%, #24572c 48%, #18231a 100%);
@@ -488,6 +500,7 @@
     let shuffleEnabled = false;
     let isSeeking = false;
     let pendingSeekTarget = null;
+    let seekRetryCount = 0;
     let userPaused = false;
     let favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
 
@@ -620,46 +633,38 @@
       currentTimeEl.textContent = lbl; fpCurrentTime.textContent = lbl;
     };
 
-    const hasSeekableRange = () => {
+    const clampSeekTarget = (targetSec) => {
+      if (!Number.isFinite(targetSec) || targetSec < 0) return 0;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        return Math.min(targetSec, Math.max(0, audio.duration - 0.5));
+      }
+      return targetSec;
+    };
+
+    const applySeekNow = (targetSec) => {
+      const safeTarget = clampSeekTarget(targetSec);
+      pendingSeekTarget = safeTarget;
+      setSeekLabels(safeTarget);
       try {
-        return audio.seekable && audio.seekable.length > 0 && audio.seekable.end(audio.seekable.length - 1) > 0;
+        audio.currentTime = safeTarget;
+        setStatus(`تم التقديم إلى ${formatTime(safeTarget)}`);
       } catch {
-        return false;
+        setStatus('الملف لا يدعم التقديم في WebView', true);
       }
     };
 
     const seekAudio = (targetSec) => {
       if (currentIndex === -1 || !audio.src) return;
-      const safeTarget = Math.max(0, Number(targetSec) || 0);
-
-      if (window.AndroidPlayer && typeof window.AndroidPlayer.seekTo === 'function') {
-        try {
-          window.AndroidPlayer.seekTo(Math.round(safeTarget * 1000));
-          setSeekLabels(safeTarget);
-          setStatus(`تم التقديم إلى ${formatTime(safeTarget)}`);
-          return;
-        } catch {}
-      }
-
-      if (audio.readyState < 1 || !hasSeekableRange()) {
-        pendingSeekTarget = safeTarget;
-        setStatus('القفز غير مدعوم حالياً في WebView لهذا الملف', true);
+      seekRetryCount = 0;
+      const safeTarget = clampSeekTarget(targetSec);
+      pendingSeekTarget = safeTarget;
+      setSeekLabels(safeTarget);
+      if (audio.readyState < 1) {
+        setStatus('سيتم التقديم فور اكتمال التحميل...');
+        audio.load();
         return;
       }
-
-      const maxSeek = Math.min(
-        audio.seekable.end(audio.seekable.length - 1),
-        Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration - 0.5 : safeTarget
-      );
-      const clamped = Math.min(safeTarget, Math.max(0, maxSeek));
-
-      try {
-        audio.currentTime = clamped;
-        setSeekLabels(clamped);
-        setStatus(`تم التقديم إلى ${formatTime(clamped)}`);
-      } catch {
-        setStatus('القفز غير مدعوم في WebView', true);
-      }
+      applySeekNow(safeTarget);
     };
 
     const startAudio = async () => {
@@ -686,7 +691,7 @@
         else { userPaused = true; audio.pause(); }
         return;
       }
-      userPaused = false; pendingSeekTarget = null; currentIndex = idx;
+      userPaused = false; pendingSeekTarget = null; seekRetryCount = 0; currentIndex = idx;
       playerTitle.textContent = track.title;
       setStatus('جاري التحميل...');
       setSeekLabels(0);
@@ -715,11 +720,29 @@
       return (currentIndex + 1) % TRACKS.length;
     };
 
-    audio.addEventListener('loadedmetadata', syncDuration);
+    audio.addEventListener('loadedmetadata', () => {
+      syncDuration();
+      if (pendingSeekTarget !== null) applySeekNow(pendingSeekTarget);
+    });
+    audio.addEventListener('canplay', () => {
+      syncDuration();
+      if (pendingSeekTarget !== null && Math.abs((audio.currentTime || 0) - pendingSeekTarget) > 2) {
+        applySeekNow(pendingSeekTarget);
+      }
+    });
     audio.addEventListener('durationchange', syncDuration);
+    audio.addEventListener('seeked', () => {
+      if (pendingSeekTarget !== null && (audio.currentTime || 0) < 0.5 && pendingSeekTarget > 2 && seekRetryCount < 2) {
+        seekRetryCount += 1;
+        try { audio.currentTime = pendingSeekTarget; return; } catch {}
+      }
+      pendingSeekTarget = null;
+      setSeekLabels(audio.currentTime || 0);
+    });
     audio.addEventListener('timeupdate', () => {
       syncDuration();
       if (isSeeking) return;
+      if (pendingSeekTarget !== null && (audio.currentTime || 0) < 0.5 && pendingSeekTarget > 2) return;
       setSeekLabels(audio.currentTime || 0);
     });
     audio.addEventListener('playing', () => { setStatus('يعمل الآن • اضغط لفتح المشغل الكامل'); togglePlayBtn.textContent = 'إيقاف'; syncFullPlayerMeta(); if (currentTab !== null) renderList(); });
