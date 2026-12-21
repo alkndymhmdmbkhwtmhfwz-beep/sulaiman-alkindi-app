@@ -17,8 +17,18 @@ jobs:
           cp index.html app/www/
           cp *.mp3 app/www/
           pip3 install --quiet Pillow
-          python3 -c "from PIL import Image; im=Image.open('20261219_194928.jpg').convert('RGB'); im.save('app/icon.png'); im.resize((1080,1920)).save('app/splash.png')"
-          sed -i 's|</widget>|<icon src="icon.png" /><splash src="splash.png" /><preference name="SplashScreen" value="splash" /><preference name="AutoHideSplashScreen" value="true" /></widget>|' app/config.xml
+          mkdir -p app/res
+          python3 << 'PY'
+          from PIL import Image
+          im = Image.open('20261219_194928.jpg').convert('RGB')
+          w,h = im.size; s = min(w,h)
+          sq = im.crop(((w-s)//2,(h-s)//2,(w+s)//2,(h+s)//2))
+          for name,size in [('ldpi',36),('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+              sq.resize((size,size)).save(f'app/res/icon-{name}.png')
+          for name,size in [('ldpi',(200,320)),('mdpi',(320,480)),('hdpi',(480,800)),('xhdpi',(720,1280)),('xxhdpi',(960,1600)),('xxxhdpi',(1280,1920))]:
+              im.resize(size).save(f'app/res/splash-{name}.png')
+          PY
+          sed -i 's|</widget>|<platform name="android"><icon density="ldpi" src="res/icon-ldpi.png" /><icon density="mdpi" src="res/icon-mdpi.png" /><icon density="hdpi" src="res/icon-hdpi.png" /><icon density="xhdpi" src="res/icon-xhdpi.png" /><icon density="xxhdpi" src="res/icon-xxhdpi.png" /><icon density="xxxhdpi" src="res/icon-xxxhdpi.png" /><splash density="port-ldpi" src="res/splash-ldpi.png" /><splash density="port-mdpi" src="res/splash-mdpi.png" /><splash density="port-hdpi" src="res/splash-hdpi.png" /><splash density="port-xhdpi" src="res/splash-xhdpi.png" /><splash density="port-xxhdpi" src="res/splash-xxhdpi.png" /><splash density="port-xxxhdpi" src="res/splash-xxxhdpi.png" /></platform><preference name="SplashScreen" value="screen" /><preference name="AutoHideSplashScreen" value="true" /></widget>|' app/config.xml
           cd app
           cordova plugin add cordova-plugin-splashscreen
           cordova platform add android
