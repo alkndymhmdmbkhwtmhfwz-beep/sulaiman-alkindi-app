@@ -20,6 +20,7 @@ jobs:
           npm install -g cordova
           cordova create app com.sulaiman.alkindi "SulaimanAlkindi"
           cp index.html app/www/index.html
+          cp *.mp3 app/www/
           cd app
           cordova platform add android
           cordova build android --debug
