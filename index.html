@@ -254,10 +254,42 @@
       gap: 10px;
     }
     .card.playing { border-color: var(--green-dark); background: #f2f7f3; box-shadow: 0 2px 10px rgba(22, 66, 29, 0.12); }
+    .card.poem-card { flex-direction: column; align-items: stretch; gap: 10px; }
 
     .meta { flex: 1; min-width: 0; }
     .meta h3 { margin: 0 0 4px; font-size: 14px; font-weight: 800; line-height: 1.45; color: var(--green-dark); }
     .meta p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+    .poem-body {
+      margin: 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f6f8f6;
+      border: 1px dashed var(--border);
+      font-size: 13.5px;
+      line-height: 2;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    .poem-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .soon-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--gold);
+      border-radius: 16px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+    .soon-box h3 { margin: 0 0 6px; font-size: 16px; color: var(--green-dark); }
+    .soon-box p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.7; }
 
     .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .btn {
@@ -456,7 +488,7 @@
   </header>
 
   <div class="search-bar" id="searchBar">
-    <input class="search-input" id="searchInput" type="search" placeholder="ابحث عن زامل أو قصيدة أو مرثية..." />
+    <input class="search-input" id="searchInput" type="search" placeholder="ابحث عن زامل أو قصيدة أو مرثية أو شعر مكتوب..." />
   </div>
 
   <!-- الواجهة الرئيسية بنظام البطاقات الشبكية -->
@@ -478,6 +510,18 @@
         <div class="cat-icon-wrap">🕊️<span class="cat-badge">❦</span></div>
         <h2 class="cat-title">قسم المرثيات</h2>
         <p class="cat-sub" id="countMarathi">0 مقطع</p>
+      </button>
+
+      <button class="cat-card" type="button" onclick="openSection('written')">
+        <div class="cat-icon-wrap">✍️<span class="cat-badge">✎</span></div>
+        <h2 class="cat-title">قسم الشعر المكتوب</h2>
+        <p class="cat-sub" id="countWritten">0 نص</p>
+      </button>
+
+      <button class="cat-card" type="button" onclick="openSection('snippets')">
+        <div class="cat-icon-wrap">✨<span class="cat-badge">⏳</span></div>
+        <h2 class="cat-title">قسم المقتطفات</h2>
+        <p class="cat-sub">سيكون جاهز قريباً</p>
       </button>
 
       <button class="cat-card" type="button" onclick="openSection('favorites')">
@@ -514,6 +558,14 @@
       <button class="menu-item" type="button" onclick="goHomeFromDrawer()">
         <span>الرئيسية (الأقسام)</span>
         <span class="menu-badge">⌂</span>
+      </button>
+      <button class="menu-item" type="button" onclick="selectTabFromDrawer('written')">
+        <span>قسم الشعر المكتوب</span>
+        <span class="menu-badge">✍️</span>
+      </button>
+      <button class="menu-item" type="button" onclick="selectTabFromDrawer('snippets')">
+        <span>قسم المقتطفات (قريباً)</span>
+        <span class="menu-badge">✨</span>
       </button>
       <button class="menu-item" type="button" onclick="openInfoModal('bio')">
         <span>السيرة التعريفية بالشاعر</span>
@@ -589,6 +641,8 @@
       zawamil: 'قسم الزوامل',
       qasaid: 'قسم القصائد',
       marathi: 'قسم المرثيات',
+      written: 'قسم الشعر المكتوب',
+      snippets: 'قسم المقتطفات',
       favorites: 'المفضلة'
     };
 
@@ -598,6 +652,21 @@
 درس في مدرسة وصاب بن سهل الحميري الأساسيات من الصف الأول إلى الصف السادس، ثم انتقل في المرحلة الإعدادية إلى مدرسة 26 سبتمبر، فدرس فيها ما يسره الله، ثم التحق بدور القرآن فحفظ القرآن الكريم، وحفظ عمدة الأحكام، وحفظ جزءاً من رياض الصالحين، ثم درس في علوم شتى وتخصص في علم الأدب.
 
 بدأ الشعر من طفولته، وله العديد من القصائد، منها ما نُشر، ومنها ما لم يُنشر بسبب الأوضاع الراهنة في البلاد.`;
+
+    const WRITTEN_POEMS = [
+      {
+        id: 'w-1',
+        title: 'مرثية في وفاة أمه وابنته وابنة أخيه',
+        trackId: 'm-3',
+        text: 'أضف هنا نص القصيدة أو المرثية كاملة للشاعر سليمان الكندي، ويمكنك نسخ أو إضافة المزيد من النصوص داخل مصفوفة WRITTEN_POEMS.'
+      },
+      {
+        id: 'w-2',
+        title: 'المسك والريحان في ختم بشرى وسلمان',
+        trackId: 'q-2',
+        text: 'أضف هنا أبيات القصيدة المكتوبة لختم بشرى وسلمان.'
+      }
+    ];
 
     const TRACKS = [
       { id: 'm-1', category: 'marathi', categories: ['qasaid', 'marathi'], title: 'مرثية في وفاة أحمد الزنجبيلة', poet: 'أبو أسامة سليمان الكندي', vocalist: 'مقدمة: أبو محمد رزق عبادي شايع — لطلب الزوامل: 772973701', audioUrl: './marathi-1.mp3' },
@@ -683,6 +752,7 @@
       document.getElementById('countZawamil').textContent = `${zCount} مقطع`;
       document.getElementById('countQasaid').textContent = `${qCount} مقطع`;
       document.getElementById('countMarathi').textContent = `${mCount} مقطع`;
+      document.getElementById('countWritten').textContent = `${WRITTEN_POEMS.length} نص`;
       document.getElementById('countFavorites').textContent = `${fCount} مقطع`;
       document.getElementById('countAll').textContent = `${TRACKS.length} مقطع ←`;
     };
@@ -795,6 +865,32 @@
 
     const saveFavorites = () => localStorage.setItem(STORAGE_KEY, JSON.stringify([...favorites]));
 
+    window.playTrackById = (id) => {
+      const idx = TRACKS.findIndex((t) => t.id === id);
+      if (idx !== -1) playByIndex(idx);
+    };
+
+    window.copyPoemText = async (id) => {
+      const poem = WRITTEN_POEMS.find((p) => p.id === id);
+      if (!poem) return;
+      const fullText = `${poem.title}\n\n${poem.text}`;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(fullText);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = fullText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        setStatus('تم نسخ القصيدة المكتوبة');
+      } catch {
+        setStatus('تعذر نسخ القصيدة', true);
+      }
+    };
+
     const getFilteredTracks = () => {
       const q = searchInput.value.trim().toLowerCase();
       return TRACKS.filter((t) => {
@@ -805,6 +901,45 @@
     };
 
     const renderList = () => {
+      const q = searchInput.value.trim().toLowerCase();
+
+      if (currentTab === 'snippets') {
+        tracksCount.textContent = 'قريباً';
+        tracksList.innerHTML = `
+          <div class="soon-box">
+            <h3>قسم المقتطفات</h3>
+            <p>سيكون جاهز قريباً بإذن الله.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentTab === 'written') {
+        const poems = WRITTEN_POEMS.filter((p) => !q || [p.title, p.text].some((v) => (v || '').toLowerCase().includes(q)));
+        tracksCount.textContent = `${poems.length} نص`;
+        if (!poems.length) {
+          tracksList.innerHTML = '<div class="card"><div class="meta"><p>لا توجد قصائد مكتوبة مطابقة للبحث.</p></div></div>';
+          return;
+        }
+        tracksList.innerHTML = poems.map((p) => {
+          const hasAudio = TRACKS.some((t) => t.id === p.trackId);
+          return `
+            <article class="card poem-card">
+              <div class="meta">
+                <h3>${p.title}</h3>
+                <p>الشاعر: أبو أسامة سليمان الكندي</p>
+              </div>
+              <div class="poem-body">${p.text}</div>
+              <div class="poem-footer">
+                ${hasAudio ? `<button class="btn primary" type="button" onclick="playTrackById('${p.trackId}')">استماع للمقطع</button>` : '<span></span>'}
+                <button class="btn" type="button" onclick="copyPoemText('${p.id}')">نسخ النص</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+        return;
+      }
+
       const items = getFilteredTracks();
       tracksCount.textContent = `${items.length} مقطع`;
       if (!items.length) {
@@ -839,6 +974,36 @@
       if (Number.isFinite(audio.duration) && audio.duration > 0) {
         seekBar.max = audio.duration;
         durationTimeEl.textContent = formatTime(audio.duration);
+      }
+    };
+
+    const clampSeekTarget = (targetSec) => {
+      if (!Number.isFinite(targetSec) || targetSec < 0) return 0;
+      const seekable = audio.seekable;
+      if (seekable && seekable.length > 0) {
+        const start = seekable.start(0);
+        const end = seekable.end(seekable.length - 1);
+        if (end > start) return Math.min(Math.max(targetSec, start), end);
+      }
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        return Math.min(targetSec, audio.duration);
+      }
+      return targetSec;
+    };
+
+    const seekAudio = (targetSec) => {
+      const safeTarget = clampSeekTarget(targetSec);
+      try {
+        if (typeof audio.fastSeek === 'function' && audio.readyState >= 1) {
+          audio.fastSeek(safeTarget);
+        } else {
+          audio.currentTime = safeTarget;
+        }
+        if (!isSeeking) seekBar.value = safeTarget;
+        currentTimeEl.textContent = formatTime(safeTarget);
+        setStatus('تم التقديم');
+      } catch {
+        setStatus('الملف لا يدعم التقديم حالياً', true);
       }
     };
 
@@ -907,9 +1072,22 @@
       togglePlayBtn.textContent = 'تشغيل';
     });
 
-    seekBar.addEventListener('pointerdown', () => { isSeeking = true; });
-    seekBar.addEventListener('pointerup', () => { isSeeking = false; audio.currentTime = Number(seekBar.value); });
-    seekBar.addEventListener('change', () => { audio.currentTime = Number(seekBar.value); });
+    const beginSeek = () => { isSeeking = true; };
+    const commitSeek = () => {
+      if (!isSeeking) return;
+      isSeeking = false;
+      seekAudio(Number(seekBar.value));
+    };
+
+    seekBar.addEventListener('pointerdown', beginSeek);
+    seekBar.addEventListener('touchstart', beginSeek, { passive: true });
+    seekBar.addEventListener('input', () => {
+      isSeeking = true;
+      currentTimeEl.textContent = formatTime(Number(seekBar.value));
+    });
+    seekBar.addEventListener('pointerup', commitSeek);
+    seekBar.addEventListener('touchend', commitSeek);
+    seekBar.addEventListener('change', commitSeek);
 
     togglePlayBtn.addEventListener('click', () => {
       if (currentIndex === -1 && TRACKS.length) playByIndex(0);
@@ -917,11 +1095,8 @@
       else { userPaused = true; audio.pause(); }
     });
 
-    document.getElementById('rewindBtn').addEventListener('click', () => { audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10); });
-    document.getElementById('forwardBtn').addEventListener('click', () => {
-      const maxD = Number.isFinite(audio.duration) ? audio.duration : (audio.currentTime || 0) + 10;
-      audio.currentTime = Math.min(maxD, (audio.currentTime || 0) + 10);
-    });
+    document.getElementById('rewindBtn').addEventListener('click', () => { seekAudio((audio.currentTime || 0) - 10); });
+    document.getElementById('forwardBtn').addEventListener('click', () => { seekAudio((audio.currentTime || 0) + 10); });
     document.getElementById('prevBtn').addEventListener('click', () => { if (TRACKS.length) playByIndex(currentIndex <= 0 ? TRACKS.length - 1 : currentIndex - 1); });
     document.getElementById('nextBtn').addEventListener('click', () => { if (TRACKS.length) playByIndex((currentIndex + 1) % TRACKS.length); });
 
