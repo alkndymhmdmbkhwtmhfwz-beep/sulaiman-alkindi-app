@@ -45,35 +45,27 @@ jobs:
           find $R -name "*monochrome*" -delete
           find $R -name "ic_launcher_foreground*" -delete
           find $R -name "ic_launcher_background*" -delete
-          mkdir -p $R/drawable $R/values $R/values-v31
+          mkdir -p $R/drawable
           cp res/icon-big.png $R/drawable/splash_pic.png
-          cat > $R/values/themes.xml << 'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-                  <item name="android:windowBackground">#FFFFFF</item>
-              </style>
-          </resources>
-          XML
-          cat > $R/values-v31/themes.xml << 'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-                  <item name="android:windowBackground">#FFFFFF</item>
-                  <item name="android:windowSplashScreenBackground">#FFFFFF</item>
-                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_pic</item>
-                  <item name="android:windowSplashScreenIconBackgroundColor">#FFFFFF</item>
-              </style>
-          </resources>
-          XML
+          grep -rn "theme\|Splash" platforms/android/app/src/main/AndroidManifest.xml $R/values* || true
+          find $R -type f | sort
           python3 << 'PY'
-          import re
-          p='platforms/android/app/src/main/AndroidManifest.xml'
-          t=open(p).read()
-          t=re.sub(r'android:theme="[^"]*"', 'android:theme="@style/AppTheme"', t)
-          t=re.sub(r'android:icon="[^"]*"', 'android:icon="@mipmap/ic_launcher"', t)
-          t=re.sub(r'android:roundIcon="[^"]*"', 'android:roundIcon="@mipmap/ic_launcher_round"', t)
-          open(p,'w').write(t)
+          import os, re, glob
+          items = '<item name="android:windowSplashScreenBackground">#FFFFFF</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_pic</item>'
+          for f in glob.glob('platforms/android/app/src/main/res/values-v31/*.xml'):
+              t=open(f,encoding='utf-8',errors='ignore').read()
+              if '<style' in t and 'windowSplashScreenAnimatedIcon' not in t:
+                  t=t.replace('</style>', items+'</style>',1)
+                  open(f,'w').write(t); print('patched',f)
+          root='platforms/android/app/src/main'
+          for dp,_,files in os.walk(root):
+              for fn in files:
+                  if fn.endswith('.xml'):
+                      p=os.path.join(dp,fn)
+                      t=open(p,encoding='utf-8',errors='ignore').read()
+                      n=re.sub(r'@(mipmap|drawable)/ic_launcher_(foreground|monochrome)','@drawable/splash_pic',t)
+                      if n!=t:
+                          open(p,'w').write(n); print('fixed',p)
           PY
           cd platforms/android
           gradle assembleDebug
