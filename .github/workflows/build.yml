@@ -13,7 +13,7 @@ jobs:
       - name: Build
         run: |
           npm install -g cordova
-          cordova create app com.sulaiman.alkindi "SulaimanAlkindi"
+          cordova create app com.sulaiman.alkindi "سليمان الكندي"
           cp index.html app/www/
           cp *.mp3 app/www/
           cp 20261219_194928.jpg app/www/
