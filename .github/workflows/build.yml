@@ -16,7 +16,8 @@ jobs:
           cordova create app com.sulaiman.alkindi "سليمان الكندي"
           cp index.html app/www/
           cp *.mp3 app/www/
-          ffmpeg -y -i 20261219_194928.jpg app/icon.png
+          pip3 install --quiet Pillow
+          python3 -c "from PIL import Image; Image.open('20261219_194928.jpg').convert('RGB').save('app/icon.png')"
           sed -i 's|</widget>|<icon src="icon.png" /></widget>|' app/config.xml
           cd app
           cordova platform add android
