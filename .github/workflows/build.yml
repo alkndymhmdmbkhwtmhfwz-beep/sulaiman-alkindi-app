@@ -1,7 +1,5 @@
 name: Build APK
 on: [push, workflow_dispatch]
-permissions:
-  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,65 +19,10 @@ jobs:
           cp *.mp3 app/www/
           cp 20261219_194928.jpg app/www/splash.jpg
           python3 << 'PY'
-          import re, os
-          p='app/www/index.html'
-          t=open(p).read()
-          t=t.replace('<div class="intro-emblem">ك</div>', '<img src="splash.jpg" style="width:120px;height:120px;object-fit:cover;border-radius:22px;border:2px solid #c9a24d;margin:0 auto 12px;display:block">')
-          t=t.replace('<div class="drawer-avatar">ك</div>', '<img src="splash.jpg" style="width:66px;height:66px;object-fit:cover;border-radius:50%;border:2px solid rgba(255,255,255,0.5);margin:0 auto 10px;display:block">')
-          t=t.replace('<div class="fp-art-glyph" id="fpGlyph">ك</div>', '<img src="splash.jpg" class="fp-disc" style="width:100%;height:100%;object-fit:cover;display:block">')
-          t=t.replace('direction: ltr', 'direction: rtl')
-          css = """
-          @keyframes spinDisc{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-          @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(201,162,77,.55)}50%{box-shadow:0 0 42px 10px rgba(201,162,77,.75)}}
-          @keyframes eqBar{0%,100%{height:8px}50%{height:34px}}
-          @keyframes bgMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-          @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-          @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-          .full-player{background:linear-gradient(135deg,#16421d,#2f6e38,#18231a,#c9a24d);background-size:300% 300%;animation:bgMove 10s ease infinite}
-          .fp-art-wrap{border-radius:50%}
-          .fp-art-wrap.playing{animation:pulseGlow 1.6s ease-in-out infinite}
-          .fp-art-wrap.playing .fp-disc{animation:spinDisc 9s linear infinite}
-          .eq{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:38px;margin:8px 0}
-          .eq span{width:6px;border-radius:4px;background:linear-gradient(#f6e7be,#c9a24d);animation:eqBar .7s ease-in-out infinite}
-          .eq span:nth-child(2){animation-delay:.15s}.eq span:nth-child(3){animation-delay:.3s}
-          .eq span:nth-child(4){animation-delay:.45s}.eq span:nth-child(5){animation-delay:.2s}
-          .eq span:nth-child(6){animation-delay:.35s}.eq span:nth-child(7){animation-delay:.1s}
-          .fp-play{animation:pulseGlow 1.8s ease-in-out infinite}
-          .cat-card{animation:fadeUp .55s ease both;transition:transform .2s}
-          .cat-card:nth-child(2){animation-delay:.1s}.cat-card:nth-child(3){animation-delay:.2s}.cat-card:nth-child(4){animation-delay:.3s}
-          .cat-card:active{transform:scale(.94) rotate(-1deg)}
-          .cat-icon-wrap{animation:floaty 2.6s ease-in-out infinite}
-          .card{animation:fadeUp .4s ease both}
-          .phone-frame{animation:floaty 3s ease-in-out infinite}
-          """
-          t=t.replace('</style>', css + '</style>')
-          t=t.replace('<div class="fp-utility-row">', '<div class="eq"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="fp-utility-row">')
-          link = "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/releases/latest/download/SulaimanAlkindi.apk"
-          t=re.sub(r"    window\.shareApp = async \(\) => \{.*?\n    \};", f"""    window.shareApp = () => {{
-            toggleDrawer(false);
-            const msg = 'زوامل أبي أسامة الكندي\\nإعداد وتطوير: أبي العمران الكندي\\nلطلب الزوامل: 772973701\\nحمّل التطبيق: {link}';
-            if (window.plugins && window.plugins.socialsharing) {{
-              window.plugins.socialsharing.share(msg, 'زوامل أبي أسامة الكندي', null, '{link}');
-            }} else if (navigator.share) {{
-              navigator.share({{ title: document.title, text: msg, url: '{link}' }});
-            }} else {{
-              navigator.clipboard.writeText(msg);
-              setStatus('تم نسخ رابط التطبيق');
-            }}
-          }};""", t, flags=re.S)
-          t=t.replace('</body>', '<script src="cordova.js"></script></body>')
-          t=re.sub(r"    const seekAudio = \(targetSec\) => \{.*?\n    \};", """    const seekAudio = (targetSec) => {
-            if (currentIndex === -1 || !audio.src) return;
-            const safeTarget = clampSeekTarget(targetSec);
-            pendingSeekTarget = null;
-            setSeekLabels(safeTarget);
-            audio.currentTime = safeTarget;
-          };""", t, flags=re.S)
-          t=re.sub(r"    const bindSeek = \(el\) => \{.*?\n    \};", """    const bindSeek = (el) => {
-            el.addEventListener('input', () => { isSeeking = true; setSeekLabels(Number(el.value)); });
-            el.addEventListener('change', () => { isSeeking = false; seekAudio(Number(el.value)); });
-          };""", t, flags=re.S)
-          open(p,'w').write(t)
+          html = open('app/www/index.html').read()
+          splash = '''<div id="mysplash" style="position:fixed;inset:0;background:white;z-index:99999;display:flex;align-items:center;justify-content:center"><img src="splash.jpg" style="width:80vw;height:80vw;object-fit:cover"></div><script>setTimeout(function(){document.getElementById('mysplash').style.display='none'},3000)</script>'''
+          html = html.replace('<body>', '<body>' + splash, 1)
+          open('app/www/index.html','w').write(html)
           PY
           pip3 install --quiet Pillow
           mkdir -p app/res
@@ -98,23 +41,28 @@ jobs:
           PY
           cd app
           cordova platform add android
-          cordova plugin add cordova-plugin-x-socialsharing
           cordova prepare android
           R=platforms/android/app/src/main/res
           for d in ldpi mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cp res/icon-$d.png $R/mipmap-$d/ic_launcher.png
             cp res/icon-$d.png $R/mipmap-$d/ic_launcher_round.png
           done
+          rm -rf $R/mipmap-anydpi-v26
           find $R -name "ic_launcher_foreground*" -delete
-          find $R -name "ic_launcher_monochrome*" -delete
           find $R -name "ic_launcher_background*" -delete
-          mkdir -p $R/drawable $R/mipmap-anydpi-v26
-          cp res/icon-big.png $R/drawable/ic_launcher_foreground.png
-          cp res/icon-big.png $R/drawable/ic_launcher_monochrome.png
-          cp res/icon-big.png $R/drawable/ic_launcher_background.png
-          for f in $R/mipmap-anydpi-v26/ic_launcher.xml $R/mipmap-anydpi-v26/ic_launcher_round.xml; do
-            printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' '  <background android:drawable="@drawable/ic_launcher_background"/>' '  <foreground android:drawable="@drawable/ic_launcher_foreground"/>' '  <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>' '</adaptive-icon>' > $f
-          done
+          cp res/icon-big.png $R/drawable/ic_launcher.png
+          python3 << 'PY'
+          import os
+          root='platforms/android/app/src/main'
+          for dp,_,files in os.walk(root):
+              for f in files:
+                  if f.endswith('.xml'):
+                      p=os.path.join(dp,f)
+                      t=open(p,encoding='utf-8',errors='ignore').read()
+                      n=t.replace('@mipmap/ic_launcher_foreground','@mipmap/ic_launcher').replace('@drawable/ic_launcher_foreground','@mipmap/ic_launcher').replace('@drawable/ic_launcher_background','@android:color/white').replace('@color/ic_launcher_background','@android:color/white')
+                      if n!=t:
+                          open(p,'w').write(n); print('fixed',p)
+          PY
           cd platforms/android
           gradle assembleDebug
           APK=$(find . -name "app-debug.apk" | head -1)
@@ -123,8 +71,3 @@ jobs:
         with:
           name: SulaimanAlkindi-APK
           path: SulaimanAlkindi.apk
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: تطبيق سليمان الكندي
-          files: SulaimanAlkindi.apk
