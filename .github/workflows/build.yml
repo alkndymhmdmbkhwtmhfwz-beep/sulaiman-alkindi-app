@@ -32,34 +32,29 @@ jobs:
           sq = im.crop(((w-s)//2,(h-s)//2,(w+s)//2,(h+s)//2))
           for name,size in [('ldpi',36),('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
               sq.resize((size,size)).save(f'app/res/icon-{name}.png')
-          for name,size in [('ldpi',(200,320)),('mdpi',(320,480)),('hdpi',(480,800)),('xhdpi',(720,1280)),('xxhdpi',(960,1600)),('xxxhdpi',(1280,1920))]:
-              canvas = Image.new('RGB', size, 'white')
-              box = int(size[0]*0.8)
-              canvas.paste(sq.resize((box,box)), ((size[0]-box)//2, (size[1]-box)//2))
-              canvas.save(f'app/res/splash-{name}.png')
           icons = ''.join(f'<icon src="res/icon-{d}.png" density="{d}"/>' for d in ['ldpi','mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'])
-          splashes = ''.join(f'<splash src="res/splash-{d}.png" density="port-{d}"/>' for d in ['ldpi','mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'])
           cfg = open('app/config.xml').read()
-          cfg = cfg.replace('</widget>', f'<platform name="android">{icons}{splashes}</platform><preference name="SplashScreen" value="screen"/><preference name="SplashScreenDelay" value="3000"/></widget>')
+          cfg = cfg.replace('</widget>', f'<platform name="android">{icons}</platform></widget>')
           open('app/config.xml','w').write(cfg)
           PY
           cd app
-          cordova plugin add cordova-plugin-splashscreen
           cordova platform add android
           cordova prepare android
           R=platforms/android/app/src/main/res
           for d in ldpi mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cp res/icon-$d.png $R/mipmap-$d/ic_launcher.png
             cp res/icon-$d.png $R/mipmap-$d/ic_launcher_round.png
-            mkdir -p $R/drawable-port-$d
-            cp res/splash-$d.png $R/drawable-port-$d/screen.png
           done
           rm -rf $R/mipmap-anydpi-v26
           rm -f $R/drawable/ic_launcher_foreground.xml $R/drawable/ic_launcher_background.xml $R/values/ic_launcher_background.xml
-          cp res/splash-xxxhdpi.png $R/drawable/screen.png
-          cd platforms/android
+          ls platforms/android
+          G=$(find platforms/android -name gradlew | head -1)
+          echo "gradlew: $G"
+          cd "$(dirname "$G")"
+          chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../../../SulaimanAlkindi.apk
+          APK=$(find . -name "app-debug.apk" | head -1)
+          cp "$APK" "$GITHUB_WORKSPACE/SulaimanAlkindi.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: SulaimanAlkindi-APK
