@@ -21,6 +21,7 @@ jobs:
           cordova create app com.sulaiman.alkindi "SulaimanAlkindi"
           cp index.html app/www/index.html
           cp *.mp3 app/www/
+          cp 20261219_194928.jpg app/icon.jpg && sed -i 's|</widget>|<icon src="icon.jpg" /></widget>|' app/config.xml
           cd app
           cordova platform add android
           cordova build android --debug
