@@ -28,10 +28,18 @@ jobs:
           for name,size in [('ldpi',(200,320)),('mdpi',(320,480)),('hdpi',(480,800)),('xhdpi',(720,1280)),('xxhdpi',(960,1600)),('xxxhdpi',(1280,1920))]:
               im.resize(size).save(f'app/res/splash-{name}.png')
           PY
-          sed -i 's|</widget>|<platform name="android"><icon density="ldpi" src="res/icon-ldpi.png" /><icon density="mdpi" src="res/icon-mdpi.png" /><icon density="hdpi" src="res/icon-hdpi.png" /><icon density="xhdpi" src="res/icon-xhdpi.png" /><icon density="xxhdpi" src="res/icon-xxhdpi.png" /><icon density="xxxhdpi" src="res/icon-xxxhdpi.png" /><splash density="port-ldpi" src="res/splash-ldpi.png" /><splash density="port-mdpi" src="res/splash-mdpi.png" /><splash density="port-hdpi" src="res/splash-hdpi.png" /><splash density="port-xhdpi" src="res/splash-xhdpi.png" /><splash density="port-xxhdpi" src="res/splash-xxhdpi.png" /><splash density="port-xxxhdpi" src="res/splash-xxxhdpi.png" /></platform><preference name="SplashScreen" value="screen" /><preference name="AutoHideSplashScreen" value="true" /></widget>|' app/config.xml
           cd app
           cordova plugin add cordova-plugin-splashscreen
           cordova platform add android
+          R=platforms/android/app/src/main/res
+          for d in ldpi mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp res/icon-$d.png $R/mipmap-$d/ic_launcher.png
+            cp res/icon-$d.png $R/mipmap-$d/ic_launcher_round.png
+            mkdir -p $R/drawable-port-$d
+            cp res/splash-$d.png $R/drawable-port-$d/screen.png
+          done
+          rm -f $R/mipmap-anydpi-v26/ic_launcher.xml $R/mipmap-anydpi-v26/ic_launcher_round.xml
+          cp res/splash-xxxhdpi.png $R/drawable/screen.png
           cordova build android --debug
           cp platforms/android/app/build/outputs/apk/debug/app-debug.apk ../SulaimanAlkindi.apk
       - uses: actions/upload-artifact@v4
