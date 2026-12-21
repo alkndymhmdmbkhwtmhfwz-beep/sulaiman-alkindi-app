@@ -1,8 +1,5 @@
 name: Build APK
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,20 +9,20 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Build app
+      - uses: android-actions/setup-android@v3
+      - name: Build
         run: |
           npm install -g cordova
           cordova create app com.sulaiman.alkindi "SulaimanAlkindi"
-          cp index.html app/www/index.html
+          cp index.html app/www/
           cp *.mp3 app/www/
+          cp 20261219_194928.jpg app/www/
           cp 20261219_194928.jpg app/icon.jpg && sed -i 's|</widget>|<icon src="icon.jpg" /></widget>|' app/config.xml
           cd app
           cordova platform add android
           cordova build android --debug
+          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk ../SulaimanAlkindi.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: sulaiman-alkindi-app
-          path: app/platforms/android/app/build/outputs/apk/debug/*.apk
+          name: SulaimanAlkindi-APK
+          path: SulaimanAlkindi.apk
