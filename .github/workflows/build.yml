@@ -33,6 +33,7 @@ jobs:
           sq = im.crop(((w-s)//2,(h-s)//2,(w+s)//2,(h+s)//2))
           for name,size in [('ldpi',36),('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
               sq.resize((size,size)).save(f'app/res/icon-{name}.png')
+          sq.resize((512,512)).save('app/res/icon-big.png')
           icons = ''.join(f'<icon src="res/icon-{d}.png" density="{d}"/>' for d in ['ldpi','mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'])
           cfg = open('app/config.xml').read()
           cfg = cfg.replace('</widget>', f'<platform name="android">{icons}</platform></widget>')
@@ -47,7 +48,21 @@ jobs:
             cp res/icon-$d.png $R/mipmap-$d/ic_launcher_round.png
           done
           rm -rf $R/mipmap-anydpi-v26
-          rm -f $R/drawable/ic_launcher_foreground.xml $R/drawable/ic_launcher_background.xml $R/values/ic_launcher_background.xml
+          find $R -name "ic_launcher_foreground*" -delete
+          find $R -name "ic_launcher_background*" -delete
+          cp res/icon-big.png $R/drawable/ic_launcher.png
+          python3 << 'PY'
+          import os
+          root='platforms/android/app/src/main'
+          for dp,_,files in os.walk(root):
+              for f in files:
+                  if f.endswith('.xml'):
+                      p=os.path.join(dp,f)
+                      t=open(p,encoding='utf-8',errors='ignore').read()
+                      n=t.replace('@mipmap/ic_launcher_foreground','@mipmap/ic_launcher').replace('@drawable/ic_launcher_foreground','@mipmap/ic_launcher').replace('@drawable/ic_launcher_background','@android:color/white').replace('@color/ic_launcher_background','@android:color/white')
+                      if n!=t:
+                          open(p,'w').write(n); print('fixed',p)
+          PY
           cd platforms/android
           gradle assembleDebug
           APK=$(find . -name "app-debug.apk" | head -1)
