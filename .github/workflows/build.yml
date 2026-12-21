@@ -47,7 +47,6 @@ jobs:
           find $R -name "ic_launcher_background*" -delete
           mkdir -p $R/drawable $R/values $R/values-v31
           cp res/icon-big.png $R/drawable/splash_pic.png
-          grep -rn "theme\|Splash" platforms/android/app/src/main/AndroidManifest.xml $R/values* || true
           python3 << 'PY'
           import os, re
           def add_style(path, style):
@@ -59,13 +58,11 @@ jobs:
               else:
                   open(path,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>'+style+'</resources>')
           base='platforms/android/app/src/main/res'
-          add_style(base+'/values/themes.xml','<style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">#FFFFFF</item></style>')
-          add_style(base+'/values-v31/themes.xml','<style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">#FFFFFF</item><item name="android:windowSplashScreenBackground">#FFFFFF</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_pic</item><item name="android:windowSplashScreenIconBackgroundColor">#FFFFFF</item></style>')
+          add_style(base+'/values/themes.xml','<style name="AppTheme" parent="@style/Theme.SplashScreen"><item name="windowSplashScreenBackground">#FFFFFF</item><item name="windowSplashScreenAnimatedIcon">@drawable/splash_pic</item><item name="postSplashScreenTheme">@android:style/Theme.Material.Light.NoActionBar</item></style>')
+          add_style(base+'/values-v31/themes.xml','<style name="AppTheme" parent="@style/Theme.SplashScreen"><item name="android:windowBackground">#FFFFFF</item><item name="android:windowSplashScreenBackground">#FFFFFF</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_pic</item><item name="android:windowSplashScreenIconBackgroundColor">#FFFFFF</item><item name="postSplashScreenTheme">@android:style/Theme.Material.Light.NoActionBar</item></style>')
           p='platforms/android/app/src/main/AndroidManifest.xml'
           t=open(p).read()
-          print(t)
           t=re.sub(r'android:theme="[^"]*"', 'android:theme="@style/AppTheme"', t)
-          t=re.sub(r'(<meta-data[^>]*postSplashScreenTheme[^>]*android:resource=")[^"]*"', r'\1@style/AppTheme"', t)
           t=re.sub(r'android:icon="[^"]*"', 'android:icon="@mipmap/ic_launcher"', t)
           t=re.sub(r'android:roundIcon="[^"]*"', 'android:roundIcon="@mipmap/ic_launcher_round"', t)
           open(p,'w').write(t)
