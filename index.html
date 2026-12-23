@@ -1,201 +1,149 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071b14">
-<title>زوامل أبي أسامة الكندي</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>زوامل أبي أسامة سليمان الكندي</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#071b14;color:#fff;font-family:Tahoma,Arial,sans-serif}
-header{text-align:center;padding:35px 15px 28px;background:linear-gradient(145deg,#19432e,#06150e);border-bottom:2px solid #c9a64d}
-.logo{width:75px;height:75px;border:2px solid #d7b45b;border-radius:50%;display:grid;place-items:center;margin:auto;color:#e2c36e;font-size:38px;box-shadow:0 0 20px #d7b45b33}
-h1{color:#e2c36e;font-size:25px;margin:14px 0 7px}
-header p{color:#d1d8d0;font-size:13px;margin:0}
-.container{max-width:850px;margin:auto;padding:20px}
-.intro{text-align:center;margin:12px 0 22px}
-.intro h2{color:#e2c36e;font-size:19px;margin:0 0 8px}
-.intro p{font-size:13px;color:#aebdb3;margin:0}
-.sections{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
-.section-card{background:linear-gradient(150deg,#19432e,#0d261c);border:1px solid #92783d;border-radius:16px;padding:19px 7px;text-align:center;cursor:pointer;transition:.2s;box-shadow:0 5px 15px #0004}
-.section-card:active{transform:scale(.96)}
-.section-card.active{background:linear-gradient(145deg,#b18a38,#e2c36e);color:#102016;border-color:#f5d77d}
-.section-icon{font-size:31px;display:block;margin-bottom:10px}
-.section-name{font-size:14px;font-weight:bold}
-.section-desc{font-size:10px;margin-top:7px;opacity:.8}
-.search{width:100%;margin:20px 0 12px;padding:14px;border-radius:12px;border:1px solid #49634e;background:#10291e;color:white;font-size:15px;outline:none}
-.heading{color:#e2c36e;font-size:18px;margin:20px 2px 12px}
-.track{display:flex;align-items:center;gap:12px;background:#123023;border:1px solid #345342;border-radius:13px;padding:13px;margin-bottom:10px}
-.number{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:#254b38;color:#e2c36e;font-weight:bold}
-.info{flex:1;min-width:0}
-.info strong{display:block;font-size:14px}
-.info small{color:#aebdb3;font-size:11px}
-.play{width:42px;height:42px;border:0;border-radius:50%;background:#d7b45b;color:#142016;font-size:17px;cursor:pointer}
-.empty{text-align:center;padding:28px;color:#b8c6bd;background:#10291e;border-radius:13px}
-.player{position:sticky;bottom:0;background:#06150ff5;border-top:1px solid #c9a64d;padding:14px;margin:20px -20px 0;backdrop-filter:blur(8px)}
-.now{color:#e2c36e;font-size:13px;margin-bottom:9px}
-audio{width:100%;height:38px}
-footer{text-align:center;padding:20px;color:#9aab9e;font-size:12px}
-@media(max-width:420px){.sections{gap:7px}.section-card{padding:16px 4px}.section-name{font-size:12px}.section-desc{font-size:9px}}
+:root{--bg:#132033;--card:#1b2d47;--card-soft:#17273e;--accent:#d4af37;--text:#f3f6fa;--muted:#9eb0c7;--border:rgba(255,255,255,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl}
+.app-container{max-width:720px;margin:0 auto;padding:20px 16px 36px;display:flex;flex-direction:column;gap:18px}
+.header,.swipe-section,.pager-card,.dev-card,.archive-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
+.header{text-align:center}.header h1{margin:0 0 6px;font-size:1.25rem;color:var(--accent)}.header p{margin:0;font-size:.92rem;color:var(--muted)}
+.swipe-label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);margin-bottom:12px}
+.swipe-track{position:relative;width:100%;height:58px;border-radius:999px;background:var(--bg);border:1px solid rgba(212,175,55,.35);overflow:hidden;user-select:none;touch-action:pan-y}
+.swipe-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--muted);pointer-events:none}
+.swipe-thumb{position:absolute;top:4px;right:4px;width:96px;height:48px;border-radius:999px;background:var(--accent);color:#132033;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.status-box{margin-top:10px;font-size:.88rem;min-height:22px}
+.pager-card{min-height:210px;display:flex;flex-direction:column;justify-content:space-between;touch-action:pan-y;user-select:none}
+.section-title{font-size:1.08rem;color:var(--accent);margin:0 0 10px}
+.page-body{line-height:1.9;margin:0;white-space:pre-line}
+.pager-footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px}
+.btn{background:var(--bg);color:var(--text);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 14px;font-size:.9rem;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--accent);color:#132033;font-weight:700;border-color:var(--accent)}
+.search-row{display:grid;grid-template-columns:1fr 170px;gap:8px;margin-bottom:12px}
+.search-input,.select-input,.text-input,.textarea-input{width:100%;background:var(--bg);color:var(--text);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 12px;font-size:.92rem;font-family:inherit}
+.filter-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{background:var(--card-soft);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:.84rem;cursor:pointer;font-family:inherit}
+.chip.active{background:rgba(212,175,55,.18);color:var(--accent);border-color:var(--accent);font-weight:700}
+.archive-list{display:flex;flex-direction:column;gap:12px}
+.snippet-item{background:var(--card-soft);border:1px solid rgba(212,175,55,.22);border-radius:14px;padding:14px}
+.snippet-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:.82rem;color:var(--muted)}
+.snippet-tag{background:rgba(212,175,55,.16);color:var(--accent);padding:3px 9px;border-radius:999px;font-weight:600}
+.snippet-title{margin:0 0 6px;font-size:1rem}
+.snippet-text{margin:0 0 12px;line-height:1.9;font-size:.95rem;white-space:pre-line}
+.snippet-actions,.toolbar{display:flex;flex-wrap:wrap;gap:8px}
+.toolbar{margin-top:14px}
+.add-box{margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.textarea-input{min-height:100px;resize:vertical;line-height:1.8}
+.toast{font-size:.86rem;color:var(--accent);min-height:20px}
+audio{width:100%}
+.dev-intro{margin:0 0 14px;color:var(--muted);line-height:1.7}
+.dev-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dev-skill{background:var(--card-soft);border:1px solid rgba(212,175,55,.22);border-radius:12px;padding:12px;text-align:center}
+@media(max-width:560px){.search-row{grid-template-columns:1fr}.dev-skills{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<main class="app-container">
+<section class="header"><h1>ديوان الكندي — للقصائد والزوامل</h1><p>اسحب من اليسار إلى اليمين لتحريك الحبة والانتقال جهة اليسار</p></section>
 
-<header>
- <div class="logo">♪</div>
- <h1>زوامل أبي أسامة الكندي</h1>
- <p>صوت الإبداع... وجمال الكلمة</p>
-</header>
+<section class="swipe-section">
+<div class="swipe-label"><span>شريط السحب</span><span id="swipePercent">0%</span></div>
+<div class="swipe-track" id="swipeTrack"><span class="swipe-hint">← اسحب من اليسار إلى اليمين</span><div class="swipe-thumb" id="swipeThumb">الحبة</div></div>
+<div class="status-box" id="swipeStatus">الحالة: في البداية (يمين)</div>
+</section>
 
-<main class="container">
- <div class="intro">
-  <h2>المكتبة الصوتية</h2>
-  <p>اختر القسم الذي تريد الاستماع إليه</p>
- </div>
+<section class="pager-card" id="pagerCard">
+<div><h2 class="section-title" id="pageTitle">القصيدة الأولى</h2><p class="page-body" id="pageBody"></p></div>
+<div class="pager-footer"><button class="btn" id="prevBtn" type="button">السابق</button><span id="pageCounter">1 / 3</span><button class="btn" id="nextBtn" type="button">التالي</button></div>
+</section>
 
- <div class="sections">
-  <button class="section-card active" data-cat="الزوامل">
-   <span class="section-icon">🎙</span>
-   <span class="section-name">الزوامل</span>
-   <div class="section-desc">زوامل حماسية</div>
-  </button>
+<section class="archive-card" id="archiveSection">
+<h2 class="section-title">الزوامل والقصائد والمراثي والمقتطفات والشعر المكتوب</h2>
+<div class="search-row">
+<input class="search-input" id="archiveSearch" type="search" placeholder="ابحث في الزوامل، القصائد، المراثي، المقتطفات، أو الشعر..." />
+<select class="select-input" id="archiveSort"><option value="default">الترتيب الافتراضي</option><option value="newest">الأحدث أولاً</option></select>
+</div>
+<div class="filter-chips" id="archiveChips">
+<button class="chip active" data-type="الكل" type="button">الكل</button>
+<button class="chip" data-type="زوامل" type="button">زوامل</button>
+<button class="chip" data-type="قصائد" type="button">قصائد</button>
+<button class="chip" data-type="مراثي" type="button">مراثي</button>
+<button class="chip" data-type="مقتطفات" type="button">مقتطفات</button>
+<button class="chip" data-type="شعر مكتوب" type="button">شعر مكتوب</button>
+</div>
+<div class="archive-list" id="archiveList"></div>
+<div class="toolbar"><button class="btn" id="archiveExportBtn" type="button">تصدير JSON</button><button class="btn" id="archiveResetBtn" type="button">استعادة الافتراضي</button></div>
+<form class="add-box" id="archiveForm">
+<h3 class="section-title" style="font-size:.98rem;margin:0">إضافة مادة جديدة</h3>
+<input class="text-input" id="archiveTitle" placeholder="العنوان (مثال: زامل ترحيبي / مرثية / قصيدة)" required />
+<select class="select-input" id="archiveType"><option>زوامل</option><option>قصائد</option><option>مراثي</option><option>مقتطفات</option><option>شعر مكتوب</option></select>
+<input class="text-input" id="archiveMeterOrNote" placeholder="ملاحظة أو بحر/مناسبة (اختياري)" />
+<textarea class="textarea-input" id="archiveBody" placeholder="اكتب النص الكامل أو الأبيات هنا..." required></textarea>
+<button class="btn primary" type="submit">حفظ المادة</button>
+<div class="toast" id="archiveToast"></div>
+</form>
+</section>
 
-  <button class="section-card" data-cat="القصائد">
-   <span class="section-icon">✒</span>
-   <span class="section-name">القصائد</span>
-   <div class="section-desc">قصائد مميزة</div>
-  </button>
-
-  <button class="section-card" data-cat="المرثيات">
-   <span class="section-icon">🕊</span>
-   <span class="section-name">المرثيات</span>
-   <div class="section-desc">مرثيات مؤثرة</div>
-  </button>
- </div>
-
- <input class="search" id="search" placeholder="ابحث داخل القسم...">
-
- <h3 class="heading" id="heading">الزوامل</h3>
- <div id="list"></div>
-
- <div class="player">
-  <div class="now" id="now">اختر مقطعاً صوتياً للتشغيل</div>
-  <audio id="audio" controls preload="metadata"></audio>
- </div>
+<section class="dev-card" id="aboutDeveloper">
+<h2 class="section-title">عن المطور</h2>
+<p class="dev-intro">أبو العمران الكندي — عمل متنوع يجمع بين الإبداع الرقمي والتحرير العلمي:</p>
+<div class="dev-skills"><div class="dev-skill">مصمم مقاطع صوتية</div><div class="dev-skill">مصمم مقاطع فيديو</div><div class="dev-skill">كتابة بحوث وتنسيقها</div><div class="dev-skill">صنع تطبيقات</div></div>
+</section>
 </main>
 
-<footer>إعداد وتطوير: أبي العمران الكندي</footer>
-
 <script>
-const tracks=[
- {title:"زامل 1",category:"الزوامل",src:"audio/zamil-1.mp3"},
- {title:"زامل 2",category:"الزوامل",src:"audio/zamil-2.mp3"},
- {title:"زامل 3",category:"الزوامل",src:"audio/zamil-3.mp3"},
-
- {title:"قصيدة 1",category:"القصائد",src:"audio/qasida-1.mp3"},
- {title:"قصيدة 2",category:"القصائد",src:"audio/qasida-2.mp3"},
- {title:"قصيدة 3",category:"القصائد",src:"audio/qasida-3.mp3"},
-
- {title:"مرثية 1",category:"المرثيات",src:"audio/marthiya-1.mp3"},
- {title:"مرثية 2",category:"المرثيات",src:"audio/marthiya-2.mp3"},
- {title:"مرثية 3",category:"المرثيات",src:"audio/marthiya-3.mp3"}
-];
-
-let category="الزوامل";
-const list=document.getElementById("list");
-const audio=document.getElementById("audio");
-const search=document.getElementById("search");
-const now=document.getElementById("now");
-
-function render(){
- const q=search.value.trim().toLowerCase();
- const items=tracks.filter(t=>t.category===category && t.title.toLowerCase().includes(q));
- document.getElementById("heading").textContent="قسم "+category;
- list.innerHTML="";
-
- if(!items.length){
-  list.innerHTML='<div class="empty">لا توجد مقاطع في هذا القسم حالياً</div>';
-  return;
- }
-
- items.forEach((t,i)=>{
-  const row=document.createElement("div");
-  row.className="track";
-
-  const number=document.createElement("div");
-  number.className="number";
-  number.textContent=String(i+1).padStart(2,"0");
-
-  const info=document.createElement("div");
-  info.className="info";
-
-  const title=document.createElement("strong");
-  title.textContent=t.title;
-
-  const small=document.createElement("small");
-  small.textContent=t.category;
-
-  info.append(title,small);
-
-  const btn=document.createElement("button");
-  btn.className="play";
-  btn.textContent="▶";
-  btn.onclick=()=>playTrack(t);
-
-  row.append(number,info,btn);
-  list.append(row);
- });
-}
-
-function playTrack(t){
- audio.src=t.src;
- now.textContent="يُشغّل الآن: "+t.title;
- audio.play().catch(()=>{
-  now.textContent="تعذّر التشغيل. تحقق من مسار ملف الصوت.";
- });
-}
-
-document.querySelectorAll(".section-card").forEach(btn=>{
- btn.addEventListener("click",()=>{
-  category=btn.dataset.cat;
-  document.querySelectorAll(".section-card").forEach(card=>card.classList.remove("active"));
-  btn.classList.add("active");
-  search.value="";
-  render();
- });
-});
-
-search.addEventListener("input",render);
-render();
-<script>
-(async () => {
-  try {
-    const r = await fetch('https://raw.githubusercontent.com/alkndymhmdmbkhwtmhfwz-beep/zawamil-media/main/tracks.json?t=' + Date.now());
-    const data = await r.json();
-    const clips = (data.tracks || []).filter(t => t.category === 'clips' || (t.categories || []).includes('clips'));
-    const list = document.getElementById('snippetsList');
-    if (!list || !clips.length) return;
-    const add = () => {
-      if (document.getElementById('remoteClips')) return;
-      list.querySelectorAll('.snippet-item').forEach(el => {
-        if (el.textContent.includes('لا توجد مقتطفات')) el.remove();
-      });
-      const box = document.createElement('div');
-      box.id = 'remoteClips';
-      box.innerHTML = clips.map(t => `
-        <article class="snippet-item">
-          <div class="snippet-meta"><span class="snippet-tag">مقتطف صوتي</span></div>
-          <h3 class="snippet-title">${t.title}</h3>
-          <p class="snippet-text">${t.poet || ''}</p>
-          <audio controls preload="none" style="width:100%" src="${t.audioUrl}"></audio>
-        </article>`).join('');
-      list.prepend(box);
-    };
-    add();
-    new MutationObserver(add).observe(list, { childList: true });
-  } catch (e) {}
+(() => {
+const track=document.getElementById('swipeTrack'),thumb=document.getElementById('swipeThumb'),percentEl=document.getElementById('swipePercent'),statusEl=document.getElementById('swipeStatus');
+let dragging=false,startX=0,currentOffset=0;
+const getMinOffset=()=>{const u=track.clientWidth-thumb.offsetWidth-8;return u>0?-u:0};
+const renderThumb=(offset,animate=false)=>{const min=getMinOffset();currentOffset=Math.max(min,Math.min(0,offset));thumb.style.transition=animate?'transform .22s ease':'none';thumb.style.transform=`translateX(${currentOffset}px)`;const ratio=min===0?0:Math.round(Math.abs(currentOffset)/Math.abs(min)*100);percentEl.textContent=ratio+'%';statusEl.textContent=ratio>=85?'الحالة: وصلت جهة اليسار':ratio>0?'الحالة: تتحرك جهة اليسار':'الحالة: في البداية (يمين)'};
+thumb.addEventListener('pointerdown',e=>{dragging=true;startX=e.clientX;thumb.setPointerCapture(e.pointerId)});
+thumb.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-startX;startX=e.clientX;renderThumb(currentOffset-dx)});
+const endDrag=()=>{if(!dragging)return;dragging=false;if(currentOffset<=getMinOffset()*.6){renderThumb(getMinOffset(),true);goToPage(pageIndex+1)}else renderThumb(0,true)};
+thumb.addEventListener('pointerup',endDrag);thumb.addEventListener('pointercancel',endDrag);
+const pages=[{title:'القصيدة الأولى',body:'مطلع الزامل الأول — اسحب من اليسار إلى اليمين للانتقال إلى الصفحة التالية.'},{title:'القصيدة الثانية',body:'مطلع الزامل الثاني — تم ضبط الاتجاه ليتوافق مع حركة الحبة جهة اليسار.'},{title:'القصيدة الثالثة',body:'نهاية القائمة — يمكنك العودة عبر زر السابق أو إعادة ضبط الحبة.'}];
+let pageIndex=0;const pageTitle=document.getElementById('pageTitle'),pageBody=document.getElementById('pageBody'),pageCounter=document.getElementById('pageCounter'),pagerCard=document.getElementById('pagerCard');
+const goToPage=idx=>{pageIndex=Math.max(0,Math.min(pages.length-1,idx));pageTitle.textContent=pages[pageIndex].title;pageBody.textContent=pages[pageIndex].body;pageCounter.textContent=`${pageIndex+1} / ${pages.length}`};
+document.getElementById('prevBtn').onclick=()=>{goToPage(pageIndex-1);renderThumb(0,true)};
+document.getElementById('nextBtn').onclick=()=>{goToPage(pageIndex+1);renderThumb(getMinOffset(),true)};
+let pagerStartX=0,pagerActive=false;
+pagerCard.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;pagerActive=true;pagerStartX=e.clientX});
+pagerCard.addEventListener('pointerup',e=>{if(!pagerActive)return;pagerActive=false;const dx=e.clientX-pagerStartX;if(dx>50){goToPage(pageIndex+1);renderThumb(getMinOffset(),true)}else if(dx<-50){goToPage(pageIndex-1);renderThumb(0,true)}});
+window.addEventListener('resize',()=>renderThumb(currentOffset));goToPage(0);renderThumb(0);
 })();
+</script>
+
+<script>
+const ARCHIVE_KEY='alkindi_archive_v1';
+const defaultArchive=[{id:'a1',title:'مطلع ترحيبي للزوامل',type:'زوامل',note:'',body:'يا مرحباً ترحيبةً تعبق بها أرجاء المجلس، وتسمو بمعاني الوفاء والكرم.',createdAt:1735000001}];
+let remoteItems=[];
+const loadArchive=()=>{try{const p=JSON.parse(localStorage.getItem(ARCHIVE_KEY));return Array.isArray(p)?p:[...defaultArchive]}catch{return[...defaultArchive]}};
+let archiveItems=loadArchive(),activeType='الكل';
+const archiveList=document.getElementById('archiveList'),archiveSearch=document.getElementById('archiveSearch'),archiveSort=document.getElementById('archiveSort'),archiveChips=document.getElementById('archiveChips'),archiveForm=document.getElementById('archiveForm'),archiveToast=document.getElementById('archiveToast');
+const saveArchive=()=>{try{localStorage.setItem(ARCHIVE_KEY,JSON.stringify(archiveItems))}catch{}};
+const showToast=m=>{archiveToast.textContent=m;clearTimeout(showToast._t);showToast._t=setTimeout(()=>archiveToast.textContent='',2600)};
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function renderArchive(){
+const q=archiveSearch.value.trim().toLowerCase();
+let list=[...remoteItems,...archiveItems].filter(i=>(activeType==='الكل'||i.type===activeType)&&(!q||(i.title+' '+(i.note||'')+' '+(i.body||'')+' '+i.type).toLowerCase().includes(q)));
+if(archiveSort.value==='newest')list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+archiveList.innerHTML=list.length?list.map(i=>`<article class="snippet-item" data-id="${esc(i.id)}"><div class="snippet-meta"><span class="snippet-tag">${esc(i.type)}</span>${i.createdAt?`<span>${new Date(i.createdAt*1000).toLocaleDateString('ar-YE')}</span>`:''}</div><h3 class="snippet-title">${esc(i.title)}</h3>${i.note?`<p class="snippet-text" style="color:var(--muted)">${esc(i.note)}</p>`:''}${i.body?`<p class="snippet-text">${esc(i.body)}</p>`:''}${i.audioUrl?`<audio controls preload="none" src="${esc(i.audioUrl)}"></audio>`:''}<div class="snippet-actions" style="margin-top:10px">${i.body?'<button class="btn copy-btn" type="button">نسخ النص</button>':''}${i.remote?'':'<button class="btn delete-btn" type="button">حذف</button>'}</div></article>`).join(''):'<div class="snippet-item"><p class="snippet-text" style="margin:0;color:var(--muted)">لا توجد مواد مطابقة للبحث أو التصنيف.</p></div>';
+}
+archiveChips.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;activeType=c.dataset.type;archiveChips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===c));renderArchive()});
+archiveSearch.addEventListener('input',renderArchive);archiveSort.addEventListener('change',renderArchive);
+archiveList.addEventListener('click',async e=>{const card=e.target.closest('.snippet-item');if(!card)return;const item=[...remoteItems,...archiveItems].find(s=>s.id===card.dataset.id);if(!item)return;if(e.target.closest('.copy-btn')){try{await navigator.clipboard.writeText(item.title+'\n\n'+item.body);showToast('تم نسخ النص.')}catch{showToast('تعذّر النسخ التلقائي.')}}else if(e.target.closest('.delete-btn')){archiveItems=archiveItems.filter(s=>s.id!==item.id);saveArchive();renderArchive();showToast('تم حذف المادة.')}});
+archiveForm.addEventListener('submit',e=>{e.preventDefault();const title=document.getElementById('archiveTitle').value.trim(),body=document.getElementById('archiveBody').value.trim();if(!title||!body)return;archiveItems.unshift({id:'a_'+Date.now(),title,type:document.getElementById('archiveType').value,note:document.getElementById('archiveMeterOrNote').value.trim(),body,createdAt:Math.floor(Date.now()/1000)});saveArchive();renderArchive();archiveForm.reset();showToast('تمت إضافة المادة وحفظها محلياً.')});
+document.getElementById('archiveExportBtn').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(archiveItems,null,2));showToast('تم نسخ نسخة JSON.')}catch{showToast('تعذّر النسخ.')}};
+document.getElementById('archiveResetBtn').onclick=()=>{archiveItems=[...defaultArchive];saveArchive();renderArchive();showToast('تمت استعادة الافتراضي.')};
+renderArchive();
+(async()=>{const base='https://raw.githubusercontent.com/alkndymhmdmbkhwtmhfwz-beep/zawamil-media/main/';
+const typeMap={zawamil:'زوامل',qasaid:'قصائد',marathi:'مراثي',clips:'مقتطفات'};
+try{const d=await(await fetch(base+'tracks.json?t='+Date.now())).json();remoteItems.push(...(d.tracks||[]).map(t=>({id:'audio_'+t.id,title:t.title,type:typeMap[t.category]||'زوامل',note:t.poet||'',body:'',audioUrl:t.audioUrl,remote:true})))}catch{}
+try{const d=await(await fetch(base+'written.json?t='+Date.now())).json();remoteItems.push(...(d.items||[]).map((i,n)=>({id:'written_'+n,title:i.title,type:i.category||i.type||'شعر مكتوب',note:i.note||'',body:i.body||'',remote:true})))}catch{}
+renderArchive()})();
 </script>
 </body>
 </html>
