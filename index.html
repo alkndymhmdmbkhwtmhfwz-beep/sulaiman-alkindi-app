@@ -168,6 +168,34 @@ document.querySelectorAll(".section-card").forEach(btn=>{
 
 search.addEventListener("input",render);
 render();
+<script>
+(async () => {
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/alkndymhmdmbkhwtmhfwz-beep/zawamil-media/main/tracks.json?t=' + Date.now());
+    const data = await r.json();
+    const clips = (data.tracks || []).filter(t => t.category === 'clips' || (t.categories || []).includes('clips'));
+    const list = document.getElementById('snippetsList');
+    if (!list || !clips.length) return;
+    const add = () => {
+      if (document.getElementById('remoteClips')) return;
+      list.querySelectorAll('.snippet-item').forEach(el => {
+        if (el.textContent.includes('لا توجد مقتطفات')) el.remove();
+      });
+      const box = document.createElement('div');
+      box.id = 'remoteClips';
+      box.innerHTML = clips.map(t => `
+        <article class="snippet-item">
+          <div class="snippet-meta"><span class="snippet-tag">مقتطف صوتي</span></div>
+          <h3 class="snippet-title">${t.title}</h3>
+          <p class="snippet-text">${t.poet || ''}</p>
+          <audio controls preload="none" style="width:100%" src="${t.audioUrl}"></audio>
+        </article>`).join('');
+      list.prepend(box);
+    };
+    add();
+    new MutationObserver(add).observe(list, { childList: true });
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
